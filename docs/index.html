@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="uz">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101c33">
+<title>Niyat UZ · Xabar mavzusini aniqlash</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101c33;color:#fff5db;font:16px/1.55 system-ui,sans-serif}
+main{margin:5vh auto;width:min(90%,820px)}
+header,footer,nav,.stats{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header{border-bottom:1px solid #394962;padding-bottom:24px}
+header strong{letter-spacing:-1px;font-size:26px}i,a{color:#80f2dc}a{text-underline-offset:4px}
+h1{font:normal clamp(42px,7vw,70px)/1.07 Georgia,serif;letter-spacing:-.04em;margin:42px 0 20px}
+p,small{color:#bdcce2}label{display:block;font-weight:600}
+textarea{margin:9px 0;border-radius:16px;width:100%;font:inherit;font-size:20px;padding:18px;background:#1a2b49;color:inherit;border:1px solid #5b7291;resize:vertical}
+:focus-visible{outline:3px solid #ffaf68;outline-offset:2px}
+nav{justify-content:flex-start;gap:7px}
+button{background:none;color:inherit;border-radius:24px;padding:9px 13px;border:1px solid #61728a;font:inherit;cursor:pointer;font-size:14px}
+button:hover{background:#2e4564}
+section{border-radius:20px;background:#86efda;padding:22px 26px;color:#102739;margin:24px 0}
+section strong{display:block;font-size:clamp(26px,5vw,42px);letter-spacing:-.04em}
+.stats{margin-top:16px;border-top:1px solid #4bb7a4;padding-top:14px;font:14px monospace}
+summary{cursor:pointer}footer{margin:30px 0 12px}code{overflow-wrap:anywhere}p{max-width:68ch}
+</style>
+<main>
+<header><strong><i>///</i> Niyat UZ</strong><a href="https://github.com/ghorror664-crypto/niyat-uz">GitHub ↗</a></header>
+<h1>Xabar qaysi bo‘limga boradi?</h1>
+<p>O‘zbekcha xabar yozing yoki misolni tanlang. Model matnni shu brauzerda tahlil qiladi. Xabar serverga yuborilmaydi.</p>
+<label for="ticket">Xabar matni</label>
+<textarea id="ticket" maxlength="400" rows="2" spellcheck="false">Kuryer qachon keladi?</textarea>
+<nav aria-label="Misollar"><button>Kuryer qachon keladi?</button><button>To‘lov o‘tmadi</button><button>Parolni unutdim</button><button>Salom</button></nav>
+<section>
+<div role="status">Tavsiya etilgan yo‘nalish<strong id="result"></strong></div>
+<div class="stats"><span id="count"></span><span id="margin"></span></div>
+</section>
+<details><summary>Model qanday ishlaydi?</summary>
+<p>Model so‘zlarni uch belgili bo‘laklarga ajratadi. ^ va $ so‘z boshi va oxirini bildiradi. Xabardagi tanish bo‘laklar quyida ko‘rsatilgan.</p><code id="features"></code>
+<p>Naive Bayes har bir mavzu uchun ball hisoblaydi. Ikki eng yuqori ball farqi 1 dan kichik bo‘lsa yoki uchta turli tanish bo‘lak topilmasa, xabar qo‘lda tekshirishga ajratiladi. Farq foizni bildirmaydi.</p></details>
+<footer><small>18 ta o‘quv misoli · Lotin yozuvi · Tajriba modeli</small><a href="https://github.com/ghorror664-crypto">Xushnud ↗</a></footer>
+</main>
+<script src="weights.js"></script>
+<script src="predict.js"></script>
+<script>
+const ticket = document.querySelector('#ticket')
+const names = {hisob:'Hisobga kirish',tolov:'To‘lov',yetkazish:'Yetkazib berish',review:'Qo‘lda tekshirish'}
+function show(){
+  const {label,matches,margin} = predict(ticket.value,niyat)
+  document.querySelector('#result').textContent = ticket.value.trim() ? names[label] : 'Xabar kiriting'
+  document.querySelector('#count').textContent = 'Tanish bo‘laklar · ' + matches.length
+  document.querySelector('#margin').textContent = 'Ballar farqi · ' + margin.toFixed(2)
+  document.querySelector('#features').textContent = matches.join('  ') || 'Topilmadi'
+}
+ticket.addEventListener('input',show)
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{ticket.value=b.textContent;show()})
+show()
+</script>
+</html>
